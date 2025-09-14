@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Products - Portfolio</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* === Enhanced Page-Specific CSS for Products === */
+        .product-page-main {
+            padding: 40px 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .filter-buttons {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .filter-buttons button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-buttons button.active,
+        .filter-buttons button:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(from var(--primary-color) r g b / 0.2);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-item {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden; /* Important for containing the overlay */
+            position: relative; /* Important for positioning the overlay */
+            
+            /* Staggered animation entrance */
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-out forwards;
+            animation-delay: calc(var(--i, 0) * 70ms); /* Stagger delay */
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+
+        .product-image-container {
+            position: relative;
+        }
+
+        .product-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* New Hover Overlay */
+        .product-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .product-item:hover .product-overlay {
+            opacity: 1;
+        }
+
+        .details-btn {
+            padding: 10px 20px;
+            background: var(--accent-color);
+            color: #121212;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transform: translateY(20px);
+            transition: transform 0.4s ease;
+        }
+        
+        .product-item:hover .details-btn {
+            transform: translateY(0);
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-info h3 {
+            margin: 0 0 10px;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+        
+        .product-info .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header-placeholder"></header>
+
+    <main class="product-page-main">
+        <h2 style="text-align: center;">Our Products</h2>
+        <div class="filter-buttons">
+            <button class="active" data-category="all">All</button>
+            <button data-category="electronics">Electronics</button>
+            <button data-category="apparel">Apparel</button>
+        </div>
+        <div class="product-grid" id="product-grid-container">
+            </div>
+    </main>
+
+    <footer id="footer-placeholder"></footer>
+
+    <script src="js/partials-loader.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = [
+                { id: 1, name: "Smartphone", category: "electronics", price: 699, image: "https://images.pexels.com/photos/47261/pexels-photo-47261.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" },
+                { id: 2, name: "Laptop", category: "electronics", price: 1299, image: "https://images.pexels.com/photos/205421/pexels-photo-205421.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" },
+                { id: 3, name: "T-Shirt", category: "apparel", price: 29, image: "https://images.pexels.com/photos/1656684/pexels-photo-1656684.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" },
+                { id: 4, name: "Headphones", category: "electronics", price: 199, image: "https://images.pexels.com/photos/3587478/pexels-photo-3587478.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" },
+                { id: 5, name: "Jeans", category: "apparel", price: 79, image: "https://images.pexels.com/photos/4210866/pexels-photo-4210866.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" },
+                { id: 6, name: "Smart Watch", category: "electronics", price: 249, image: "https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" }
+            ];
+
+            const gridContainer = document.getElementById('product-grid-container');
+            const filterButtonsContainer = document.querySelector('.filter-buttons');
+
+            function displayProducts(productsToDisplay) {
+                gridContainer.innerHTML = ''; 
+                productsToDisplay.forEach((product, index) => {
+                    const productDiv = document.createElement('div');
+                    productDiv.className = 'product-item';
+                    // New: Set a custom property for the animation delay
+                    productDiv.style.setProperty('--i', index); 
+                    
+                    productDiv.innerHTML = `
+                        <div class="product-image-container">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            <div class="product-overlay">
+                                <a href="#" class="details-btn">View Details</a>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h3>${product.name}</h3>
+                            <p class="price">$${product.price}</p>
+                        </div>
+                    `;
+                    gridContainer.appendChild(productDiv);
+                });
+            }
+
+            filterButtonsContainer.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    filterButtonsContainer.querySelector('.active').classList.remove('active');
+                    e.target.classList.add('active');
+
+                    const category = e.target.getAttribute('data-category');
+                    const filteredProducts = category === 'all' 
+                        ? products 
+                        : products.filter(p => p.category === category);
+                    
+                    displayProducts(filteredProducts);
+                }
+            });
+
+            displayProducts(products);
+        });
+    </script>
+</body>
+</html>
